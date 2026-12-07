@@ -23,7 +23,13 @@ the Claude environment settings and is revoked afterwards.
 3. Copy the **project ref**: the 20-letter ID in the dashboard URL
    (`supabase.com/dashboard/project/<ref>`). It is not secret; send it to Claude.
 
-## 2. Temporary access for Claude (owner, ~3 minutes)
+## 2–3, Option A (chosen 2026-12-06): set up the database yourself, no token
+
+Follow **`docs/operations/SUPABASE_SETUP.md`**: paste one prepared script into the SQL Editor, run
+a check script, and change the sign-in settings by hand. Claude never gets account access. Then
+skip to §3b. (Option B below remains possible: give Claude a temporary token.)
+
+## 2. Temporary access for Claude (Option B; owner, ~3 minutes)
 
 1. supabase.com → your avatar → **Account preferences → Access Tokens → Generate new token**,
    name it `claude-setup-temporary`. It gives full access to your Supabase account, so it is
