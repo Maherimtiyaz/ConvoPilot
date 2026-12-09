@@ -1,0 +1,365 @@
+<title>ConvoPilot Handbook</title>
+<meta name="claude:search" content="The ConvoPilot handbook: what the product is, who it is for and how to use it, plus separate sections for prospects, co-founders, marketing, engineers and the architecture and operations owner. Covers business model and roadmap, brand and messaging, architecture, security, AI design, testing and operations. A long reference document with a sticky table of contents, like a company wiki or onboarding handbook.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reference handbook read by very different people (prospects, co-founders, marketers, engineers)
+   IDEA ConvoPilot's own product: a thread on the left becomes cited answers, a draft and a kept promise on the right
+   PICTURE the product loop drawn large in the opening band: message → understand → draft → approve → task
+   COLOUR Aurora brand: paper #FBFAFE, ink #17151F, route violet #5B3FE0, peach #FF8A65, lilac fields; Signal palette at night
+   TYPE Instrument Sans throughout; Newsreader italic for the one word "slips" only
+   LAYOUT opening band: title + one-paragraph summary beside the loop picture; then sticky contents on the left, reading column on the right */
+:root{color-scheme:light dark;--bg:light-dark(#FBFAFE,#0B0A12);--panel:light-dark(#FFFFFF,#15121F);--ink:light-dark(#17151F,#F4F2FA);--ink2:light-dark(#3B3851,#CFC8E6);--mute:light-dark(#635F7C,#A29CBD);--line:light-dark(#E7E4F1,#2A2640);--route:light-dark(#5B3FE0,#C9B6FF);--routebg:light-dark(#F1EDFF,#231C3D);--peach:#FF8A65;--peachbg:light-dark(#FFE9DE,#3A2218);--ok:light-dark(#0E7A4A,#5FD39A);--okbg:light-dark(#EEFAF3,#0F2A1D)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.65 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+a{color:var(--route)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:linear-gradient(120deg,light-dark(#EDE6FF,#1A1530),var(--bg) 55%,light-dark(#FFE9DE,#2A1A14));margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem)}
+.first{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+.sum{font-size:18px;color:var(--ink2);margin:16px 0 0;max-width:58ch}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.5em,1fr));gap:10px;margin-top:22px}
+.facts span{line-height:1.35;display:block}
+.facts div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.facts b{display:block;font-size:20px;letter-spacing:-.01em}
+.facts span{color:var(--mute);font-size:14px}
+.loop{background:var(--panel);border:1px solid var(--line);border-radius:28px;padding:20px;display:grid;gap:12px}
+.msg{border:1px solid var(--line);border-radius:18px;padding:14px 16px}
+.who{display:flex;gap:10px;align-items:center;font-weight:600;font-size:15px}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#C9B6FF,#FFC6A8);color:#17151F;font-size:13px;font-weight:700}
+.msg p{margin:8px 0 0;color:var(--ink2)}
+mark{background:linear-gradient(90deg,light-dark(#E2D6FF,#3E2F75),light-dark(#FFDCC9,#5a3324));color:var(--ink);border-radius:6px;padding:1px 4px}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.card{border-radius:16px;padding:12px 14px;font-size:14.5px;line-height:1.45}
+.card small{display:block;font-weight:700;font-size:12px;margin-bottom:4px;letter-spacing:.01em}
+.c1{background:var(--routebg)}.c1 small{color:var(--route)}
+.c2{background:var(--peachbg)}.c2 small{color:light-dark(#9A3A16,#FFC6A8)}
+.c3{background:var(--okbg)}.c3 small{color:var(--ok)}
+.flow{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;color:var(--mute);font-size:13.5px;padding:0 4px}
+.flow span::after{content:" →";color:var(--line)}.flow span:last-child::after{content:""}
+.main{display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;align-items:start}
+.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);font-size:15px}
+.toc a{display:block;padding:6px 10px;border-radius:10px;text-decoration:none;color:var(--ink2)}
+.toc a:hover{background:var(--routebg);color:var(--route)}
+.toc .grp{color:var(--mute);font-size:13px;margin:14px 10px 4px}
+.doc{max-width:780px}
+section{scroll-margin-top:20px;margin-bottom:56px}
+h2{font-size:clamp(26px,3vw,34px);line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
+.aud{display:inline-block;background:var(--routebg);color:var(--route);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:600;margin-bottom:12px}
+h3{font-size:20px;margin:28px 0 6px;letter-spacing:-.01em}
+p{margin:10px 0}
+ul,ol{padding-left:22px}li{margin:6px 0}
+.note{background:var(--okbg);color:var(--ok);border-radius:14px;padding:12px 16px;margin:14px 0}
+.share{background:var(--peachbg);border-radius:14px;padding:12px 16px;margin:14px 0;color:light-dark(#7A2E10,#FFD9C8)}
+.scroll{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600;font-size:14px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.88em;background:var(--routebg);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;overflow-x:auto;font-size:14px}
+.arch{display:grid;gap:8px;margin:16px 0}
+.layer{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.layer b{font-size:15px}.layer span{color:var(--ink2);font-size:14.5px}
+.layer.db{border-color:color-mix(in srgb,var(--route) 40%,var(--line))}
+.foot{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+@media(max-width:960px){.main{grid-template-columns:minmax(0,1fr)}.toc{position:static;display:flex;flex-wrap:wrap;gap:4px}.toc .grp{display:none}.first{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.out{grid-template-columns:minmax(0,1fr)}.layer{grid-template-columns:minmax(0,1fr)}table{font-size:13.5px}th,td{padding:7px 5px}}
+</style>
+
+<header class="band hero">
+  <div class="wrap first">
+    <div>
+      <h1>The ConvoPilot handbook</h1>
+      <p class="sum">ConvoPilot is an AI chief of staff for professional conversations. You paste an email thread or a WhatsApp chat; it tells you what the other person wants, drafts a reply in your own voice, and keeps track of what you promised, with every point linked to the message it came from. Nothing becomes a task or leaves the app without your approval, and nothing is ever sent for you.</p>
+      <div class="facts">
+        <div><b>Built</b><span>all v0.1 features, tested</span></div>
+        <div><b>Stage</b><span>going live, invite-only</span></div>
+        <div><b>Price</b><span>free during early access</span></div>
+        <div><b>For</b><span>founders and operators</span></div>
+      </div>
+    </div>
+    <figure class="loop" aria-label="How ConvoPilot turns a message into a kept promise (sample content)">
+      <div class="msg">
+        <div class="who"><span class="av">PS</span>Priya Shah · Thu 09:14</div>
+        <p>Thanks for the call today. Could you <mark>send the revised deck by Friday</mark>? We'd also like to know if the pilot can start in March.</p>
+      </div>
+      <div class="out">
+        <div class="card c1"><small>What they want · cited [1]</small>The revised deck by Friday, and an answer on a March pilot.</div>
+        <div class="card c2"><small>Draft in your voice</small>Hi Priya, you'll have the deck by Friday, and March works for the pilot.</div>
+        <div class="card c3"><small>Promise · approved ✓</small>Send Priya the revised deck. Due Friday, on your task list.</div>
+      </div>
+      <div class="flow"><span>Paste</span><span>Understand</span><span>Cite</span><span>Draft</span><span>Approve</span><span>Track</span></div>
+    </figure>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap main">
+    <nav class="toc" aria-label="Contents">
+      <div class="grp">Everyone</div>
+      <a href="#overview">1. Overview</a>
+      <a href="#product">2. The product, screen by screen</a>
+      <a href="#prospects">3. For people we invite</a>
+      <div class="grp">Business</div>
+      <a href="#cofounder">4. For a co-founder</a>
+      <a href="#business">5. Business and roadmap</a>
+      <a href="#marketing">6. For marketing</a>
+      <div class="grp">Technical</div>
+      <a href="#engineers">7. For engineers</a>
+      <a href="#security">8. Security and privacy</a>
+      <a href="#ai">9. How the AI works</a>
+      <a href="#ops">10. Architecture and operations</a>
+      <a href="#glossary">11. Glossary and files</a>
+    </nav>
+
+    <div class="doc">
+      <section id="overview">
+        <span class="aud">Everyone</span>
+        <h2>One problem, one promise</h2>
+        <p>Busy people lose track of professional conversations: what someone asked for, what they promised, which reply is overdue. Email clients store messages, CRMs need manual entry, and general AI chat tools forget everything between sessions and cannot show where an answer came from. Our working idea, still to be proven with real users, is that founders first will value a private assistant that reads the conversations they choose, keeps the promises in view and always shows its evidence.</p>
+        <p>The tagline is <b>Nothing important <em style="font-family:Newsreader,Georgia,serif">slips.</em></b> The product promise has three parts:</p>
+        <ul>
+          <li><b>Evidence, not guesses.</b> Every summary point, commitment and answer links to the exact message it came from, or says plainly that there is no record.</li>
+          <li><b>You approve everything.</b> The AI drafts and suggests. Only the person decides what becomes a task or a fact.</li>
+          <li><b>Private by design.</b> Each account is its own private workspace; ConvoPilot cannot send anything on anyone's behalf.</li>
+        </ul>
+        <h3>Where we are</h3>
+        <p>Version 0.1 is fully built, has passed three independent reviews (app security, database security, production readiness) and is covered by close to 500 automated tests. It is being put online now (database, website, email domain), invite-only, starting with people the founder knows, then the waitlist, then cold outreach. The step-by-step launch checklist is a separate page: the ConvoPilot go-live playbook.</p>
+      </section>
+
+      <section id="product">
+        <span class="aud">Everyone</span>
+        <h2>The product, screen by screen</h2>
+        <div class="scroll"><table>
+          <thead><tr><th>Screen</th><th>What you do there</th></tr></thead>
+          <tbody>
+            <tr><td><b>Communication Studio</b></td><td>Paste an email thread or WhatsApp chat, or upload a <code>.txt</code>, <code>.md</code> or <code>.eml</code> file. Press <b>Analyse</b>: what they want, the main points, what they expect from you, urgency and risks, each with a citation you can click to highlight the source message. Press <b>Draft reply</b>: a reply in your voice (choose tone and length), which you edit, save and copy into your own email. Press <b>Find commitments</b>: promises made by you or them, suggested for approval.</td></tr>
+            <tr><td><b>Tasks</b></td><td>Suggested tasks wait for approval; approved ones become your list. Add your own tasks with a due date and priority; mark them done or reopen them. Overdue items stand out.</td></tr>
+            <tr><td><b>Contacts</b></td><td>Save a sender as a contact in one click. Each contact keeps their role, company, notes and every conversation with them.</td></tr>
+            <tr><td><b>Conversations</b></td><td>Search every message you imported. Ask "what did I discuss with Priya about the deck?" and get an answer that cites the messages, or "no record".</td></tr>
+            <tr><td><b>Dashboard</b></td><td>Waiting for approval, open tasks, overdue, due this week, recent conversations, and a getting-started guide for new users.</td></tr>
+            <tr><td><b>Settings</b></td><td>Allow AI processing (off until you turn it on), writing style for drafts, your names in chats (so your WhatsApp messages count as yours), time zone, recently deleted items (restorable for 30 days), download all your data, delete your account, sign out of every device.</td></tr>
+          </tbody>
+        </table></div>
+        <p>Light and dark themes, phone and desktop layouts, and small animations at every step (all switched off for people who prefer reduced motion).</p>
+        <h3>Deliberately not in version 0.1</h3>
+        <p>No sending of any message, no inbox or calendar connection, no shared team workspaces, no billing, no meeting recordings, no browser or desktop extension. These are on the roadmap (section 5) and wait for user feedback.</p>
+      </section>
+
+      <section id="prospects">
+        <span class="aud">People we invite · safe to share</span>
+        <h2>For people we invite</h2>
+        <div class="share">This section is written to be copied into an email or shared as-is with someone trying ConvoPilot.</div>
+        <h3>What ConvoPilot does for you</h3>
+        <p>ConvoPilot reads the conversations you choose and does the chief-of-staff work: it tells you what the other person actually wants, drafts your reply in your own voice, and keeps track of what you promised, so follow-ups stop slipping. Every point shows the message it came from. It never sends anything for you.</p>
+        <h3>Getting started in five minutes</h3>
+        <ol>
+          <li>Open the private invitation link you received. It works once and expires after 7 days.</li>
+          <li>Enter the email address the invitation was sent to and press <b>Create my account</b>. No password: you get a sign-in email.</li>
+          <li>Open the email and press <b>Continue</b> on the page that opens. (If you did not ask for that link yourself, do not continue.)</li>
+          <li>In <b>Communication Studio</b>, paste one email thread you still need to answer. Turn on <b>Allow AI processing</b> when asked.</li>
+          <li>Press <b>Analyse</b>, then <b>Draft reply</b>, then <b>Find commitments</b>. Confirm the promises that are real; they appear in <b>Tasks</b>.</li>
+        </ol>
+        <p>Tips: in Settings, set your sign-off and writing style so drafts sound like you; for WhatsApp, use Export chat → Without media and upload the <code>.txt</code>; add the name WhatsApp shows for you under "Your names in chats".</p>
+        <h3>Your data</h3>
+        <ul>
+          <li>Your workspace is private. Other users can never see or change your data.</li>
+          <li>Text is sent to our AI provider, Anthropic, only for the conversations you choose to analyse, only after you turn AI processing on.</li>
+          <li>Delete any conversation or contact at any time; you can restore it for 30 days, then it is erased permanently. You can download everything or delete your account in Settings.</li>
+          <li>Sign-in uses one-time email links, never passwords.</li>
+        </ul>
+        <h3>Questions people ask</h3>
+        <p><b>Does it read my inbox?</b> No. You choose exactly what to paste or upload. Inbox and calendar connections may come later, only if you turn them on.<br><b>Does it send emails?</b> No. It drafts; you copy and send from your own email.<br><b>What does it cost?</b> Free during early access. We will tell you well in advance before anything changes.<br><b>How do I give feedback?</b> Reply to the person who invited you. Early users shape what we build next.</p>
+      </section>
+
+      <section id="cofounder">
+        <span class="aud">Co-founders and advisers</span>
+        <h2>For a co-founder</h2>
+        <h3>State of the company</h3>
+        <ul>
+          <li><b>Product:</b> version 0.1 complete (five screens plus Settings), security-reviewed, production-hardened, tested in CI on every change.</li>
+          <li><b>Go-live:</b> in progress. Database script ready, website and email domain next (see the go-live playbook).</li>
+          <li><b>Users:</b> none outside the team yet. A public waitlist page is ready to share.</li>
+          <li><b>Revenue:</b> none; early access is free on purpose until we learn what people value.</li>
+          <li><b>Team:</b> one founder, with Claude (Anthropic's AI) acting as the engineering team under the founder's direction.</li>
+        </ul>
+        <h3>How work happens</h3>
+        <p>Work goes in phases. Each phase ends with a report (what was done, what was verified, what is next, what decisions are needed) and a pull request on GitHub that the founder reviews and merges. Every change runs the full test suite before it can merge. Secrets live only in hosting dashboards, never in code or chat.</p>
+        <h3>Decisions that are still open</h3>
+        <div class="scroll"><table><thead><tr><th>Decision</th><th>Why it matters</th></tr></thead><tbody>
+          <tr><td>Domain and name check</td><td>convopilot.com and .ai are taken; a trademark search is needed before spending on brand.</td></tr>
+          <tr><td>Which countries we serve</td><td>Decides which privacy laws apply and what the privacy notice must say.</td></tr>
+          <tr><td>Privacy notice and terms</td><td>Drafts exist; need legal review before real users.</td></tr>
+          <tr><td>Pricing</td><td>To be set from early-user feedback; billing is not built yet.</td></tr>
+          <tr><td>Next big feature</td><td>Daily briefing, Gmail/Calendar or the WhatsApp assistant; user feedback decides.</td></tr>
+          <tr><td>Whether to allow sending</td><td>"Nothing is sent for you" is a core promise today; any change needs care and explicit approval per action.</td></tr>
+        </tbody></table></div>
+        <h3>Biggest risks</h3>
+        <p>Demand is unproven (we need honest early users fast); AI cost per active user; email deliverability for sign-in and outreach; and trust: one privacy mistake would undo the core promise, which is why the security work came first.</p>
+      </section>
+
+      <section id="business">
+        <span class="aud">Business</span>
+        <h2>Business and roadmap</h2>
+        <h3>Who it is for first</h3>
+        <p>Founders and operators at 1–20 person companies who handle many important conversations with investors, customers, hires and partners. This is a hypothesis: the first users will confirm or change it. Likely next: agency owners, consultants and freelancers with many clients, then busy professionals in general.</p>
+        <h3>How it is different</h3>
+        <div class="scroll"><table><thead><tr><th>Alternative</th><th>What it lacks that ConvoPilot does</th></tr></thead><tbody>
+          <tr><td>General AI chat assistants</td><td>Forget past conversations, cannot show their evidence, no task or promise tracking.</td></tr>
+          <tr><td>AI features inside email clients</td><td>Tied to one inbox; no cross-channel memory (email and WhatsApp), no approval loop for commitments.</td></tr>
+          <tr><td>CRMs</td><td>Need manual data entry; built for sales pipelines, not for a founder's daily follow-ups.</td></tr>
+          <tr><td>Notes and task apps</td><td>Do not read conversations or draft replies.</td></tr>
+        </tbody></table></div>
+        <h3>Growth plan</h3>
+        <ol>
+          <li>5–20 people the founder knows, with a setup call and weekly feedback.</li>
+          <li>Waitlist invites in waves (50, then 200, then 1,000), fixing problems between waves.</li>
+          <li>Founder-led content (LinkedIn, X) and small, personal cold email to a narrow niche.</li>
+          <li>Measure activation (signed in, imported, drafted or confirmed a promise in week one) and retention (still active after four weeks) before adding channels.</li>
+        </ol>
+        <h3>Costs to expect</h3>
+        <p>Hosting starts free (Vercel, Supabase), then paid starter plans before real users (Supabase Pro for backups). AI usage is paid per use and capped at $1 per user per day in the app, plus an overall monthly limit in the Anthropic console. A domain costs about $10–15 a year; email sending has free tiers at low volume. Check each provider's pricing page; prices change.</p>
+        <h3>Roadmap</h3>
+        <div class="scroll"><table><thead><tr><th>Stage</th><th>What</th><th>Status</th></tr></thead><tbody>
+          <tr><td>v0.1</td><td>Studio, Contacts, Conversations, Tasks, Dashboard, Settings; WhatsApp chat import; operator console and waitlist</td><td>Built and tested</td></tr>
+          <tr><td>Go-live</td><td>Database, website, email domain, safety checks, first users</td><td>In progress</td></tr>
+          <tr><td>Daily briefing</td><td>A morning summary of what needs you today</td><td>Planned</td></tr>
+          <tr><td>Gmail and Calendar</td><td>Read-only first, only if the user turns it on (needs Google's security review)</td><td>Planned</td></tr>
+          <tr><td>WhatsApp assistant</td><td>Talk to ConvoPilot on its own WhatsApp number (needs a Meta Business account)</td><td>Designed, not built</td></tr>
+          <tr><td>Scale</td><td>Background jobs for AI work, larger database, monitoring, per-user limits</td><td>Planned before ~100,000 users</td></tr>
+        </tbody></table></div>
+      </section>
+
+      <section id="marketing">
+        <span class="aud">Marketing</span>
+        <h2>For marketing</h2>
+        <h3>The message</h3>
+        <p><b>One line:</b> The AI chief of staff that turns your conversations into follow-ups. <b>Tagline:</b> Nothing important slips. <b>Proof points:</b> every point is cited; you approve everything; nothing is sent for you; private workspace.</p>
+        <h3>Voice</h3>
+        <p>Plain, specific, calm and human. Sound like a sharp chief of staff, not a corporate brochure: short sentences, real examples (a deck due Friday), no hype words. The product itself writes replies in the user's natural voice and never in generic corporate language; marketing should do the same.</p>
+        <h3>Brand</h3>
+        <p>Brand v2.1 "Aurora": soft moving light behind frosted glass. Light mode "Orbit", dark mode "Signal". Colours: ink <code>#17151F</code>, paper <code>#FBFAFE</code>, violet <code>#5B3FE0</code>, lilac <code>#C9B6FF</code>, peach <code>#FFC6A8</code>; gradient lilac to peach for the logo. Type: Instrument Sans, with Newsreader italic for occasional emphasis. Logos in <code>public/brand/</code>; full guide in <code>docs/BRAND.md</code>; tokens in <code>docs/brand/tokens.css</code>.</p>
+        <h3>Rules we never break</h3>
+        <ul>
+          <li>No invented numbers, customers, logos, reviews or testimonials. Use real quotes only, with permission.</li>
+          <li>Never say ConvoPilot sends messages, reads inboxes or works automatically without approval: it does not.</li>
+          <li>Never claim it is "100% accurate"; say every point shows its source so you can check it.</li>
+          <li>Show only sample or consented data in screenshots and videos.</li>
+        </ul>
+        <h3>Channels and tracking</h3>
+        <p>Add a channel tag to every link so the waitlist shows where people came from: <code>/?ref=linkedin</code>, <code>/?ref=x</code>, <code>/?ref=email</code>, <code>/?ref=community</code>, <code>/?ref=network</code>. The cold email playbook (sending domain, warm-up, legal rules, three-email sequence) is in the go-live playbook, phase 9.</p>
+        <h3>Assets that exist</h3>
+        <p>Landing page with product demo, link-preview image for social shares, a 3-minute product walkthrough video, screenshots in light and dark, draft LinkedIn and X launch posts, branded sign-in emails.</p>
+      </section>
+
+      <section id="engineers">
+        <span class="aud">Engineers</span>
+        <h2>For engineers</h2>
+        <h3>Stack</h3>
+        <p>One Next.js 16 App Router app (React 19, TypeScript strict, Tailwind CSS v4, Cache Components and Partial Prerendering, <code>proxy.ts</code>), one Supabase Postgres database with Supabase Auth, one AI orchestrator using Anthropic through the official SDK (pinned 1.4.0, imported only in the provider adapter). Zod validates every boundary. Hosted on Vercel. A modular monolith on purpose: no microservices, no multi-agent system.</p>
+        <h3>Layers</h3>
+        <div class="arch" aria-label="Request layers, top to bottom">
+          <div class="layer"><b>UI</b><span>Server Components and small client components; no business logic.</span></div>
+          <div class="layer"><b>Server Actions</b><span>Each one checks the signed-in user first (<code>requireRequestContext()</code>, enforced by a CI guard) and validates input with Zod.</span></div>
+          <div class="layer"><b>Services</b><span><code>src/lib/services</code>: application logic; AI work goes through <code>withAi()</code> (consent, daily cap reservation, budgets, deadline, logging).</span></div>
+          <div class="layer"><b>Policy</b><span>Deterministic checks on every AI tool call (allow-list per workflow, argument validation).</span></div>
+          <div class="layer db"><b>Database</b><span>User-session Supabase client only; row-level security on every table; definer functions with membership checks; no service-role key anywhere in the app.</span></div>
+        </div>
+        <h3>Repository map</h3>
+        <pre>src/app/            pages and Server Actions (/, /login, /invite, /auth/*, /app/*)
+src/lib/services/   application services (studio, contacts, commitments, account…)
+src/lib/ai/         provider interface, workflows, prompts, budgets, tool loop, limits
+src/lib/conversations/  parsers (email threads, .eml, WhatsApp exports)
+src/lib/observability/  the only logger (content-free)
+supabase/migrations/    database schema, security and functions (18 files)
+supabase/tests/         pgTAP database tests
+tests/              unit, integration, e2e (Playwright), evaluation
+docs/               specifications, operations, brand, launch</pre>
+        <h3>Run it locally</h3>
+        <pre>npm ci
+npm run db:start                      # local Supabase in Docker
+npm run lint && npx next typegen && npx tsc --noEmit && npm test && npm run build
+npx supabase test db supabase/tests   # database tests
+npm run test:integration              # sign-in against the local stack
+npm run test:e2e                      # browser tests (local mock of the AI)</pre>
+        <h3>Rules of the codebase</h3>
+        <p>Read <code>AGENTS.md</code> first (the engineering rulebook), then <code>CLAUDE.md</code> (the master plan) and the specifications in <code>docs/</code>. Highlights: business logic only in services; every boundary validated; no <code>any</code>; no caching of private data; never log message content; vendor AI SDKs only in <code>src/lib/ai/providers/</code>; the AI can never call decision functions; synthetic test data only. Every change arrives as a pull request on the working branch and must pass CI.</p>
+        <h3>Tests and CI</h3>
+        <p>On every push: lint, guards (auth-first actions, no logging of content, no private caching, no send capability, AI boundaries), typecheck, about 160 unit tests, build; a database job that applies all migrations from scratch and runs about 280 pgTAP tests (minimum-count gate), 22 Auth integration tests and about 25 end-to-end browser tests against a production build; and a full-history secret scan.</p>
+      </section>
+
+      <section id="security">
+        <span class="aud">Engineers and anyone handling data</span>
+        <h2>Security and privacy</h2>
+        <p>Three independent layers, so one mistake is not enough to leak data: (1) every page and action checks who is signed in; (2) a deterministic policy layer checks every AI tool call; (3) the database enforces workspace isolation with row-level security, narrow column grants and checked functions, assuming anyone can call the database API directly.</p>
+        <ul>
+          <li><b>Sign-in:</b> invite-only, passwordless email links. Invitation tokens are stored only as hashes, single-use, email-bound and expiring. Sign-in links carry their token after <code>#</code>, so email scanners cannot use them; only pressing Continue signs in, and a warning appears if the link was not requested in that browser. HttpOnly session cookies, 15-minute access tokens.</li>
+          <li><b>Imported content is untrusted:</b> shown as plain text, never as HTML; wrapped in random delimiters for the AI; parsers bounded against crafted input.</li>
+          <li><b>AI cost safety:</b> one-time reservations per request, a $1/day cap per workspace, stale reservations released after 10 minutes.</li>
+          <li><b>Data lifecycle:</b> soft delete, restorable for 30 days, then erased by a daily database job; account deletion hides everything immediately; full data export.</li>
+          <li><b>Logging:</b> one schema-checked logger writes only codes, paths without query strings, durations and token counts; tests prove message content cannot pass.</li>
+          <li><b>Reviews:</b> independent security reviews of the app and database (2026-11-18 and 2026-11-22) and a production-readiness review (2026-11-25); every finding fixed or tracked in <code>docs/ACCEPTANCE.md</code>.</li>
+        </ul>
+      </section>
+
+      <section id="ai">
+        <span class="aud">Engineers and product</span>
+        <h2>How the AI works</h2>
+        <p>Predictable tasks use fixed workflows: analyse a thread, draft a reply, extract commitments. Open questions ("what did I discuss with…?") use a bounded loop of read-only tools (at most 4 rounds). Every output is validated against a schema with one repair attempt; every citation is checked against the stored messages and unsupported statements are dropped (the screen says how many). Proposals start unconfirmed; only the user's click confirms them. Prompts are versioned and model details are stored on every AI result.</p>
+        <p><b>Model:</b> Anthropic Claude, configurable with <code>AI_MODEL</code>. <b>Limits:</b> a model call may take 2 minutes, an action 4; long conversations are trimmed to the newest ~50,000 characters for the AI (the screen says so). <b>Quality:</b> an evaluation harness scores accuracy, citations and drafts on synthetic conversations; the first real-model run is part of the go-live checklist.</p>
+      </section>
+
+      <section id="ops">
+        <span class="aud">Architecture and operations owner</span>
+        <h2>Architecture and operations</h2>
+        <h3>Environments</h3>
+        <p>Local Supabase in Docker for development and CI; a hosted production Supabase project; Vercel for the website (production variables scoped to Production only, previews protected). A separate hosted development project can follow.</p>
+        <h3>Deploying a change</h3>
+        <ol>
+          <li>Database first: migrations are written so the current app keeps working (add, never remove, in the same release).</li>
+          <li>Apply new migrations to production (SQL Editor or Supabase CLI); the setup script records versions so the CLI skips what is already applied.</li>
+          <li>Merge the pull request; Vercel deploys <code>main</code>. To roll back the website, promote the previous deployment in Vercel; database changes are fixed forward with a new migration.</li>
+        </ol>
+        <h3>Watching it</h3>
+        <p>Vercel logs carry one JSON line per AI action and per error (search <code>"event":"request.error"</code> or <code>"event":"ai.failed"</code>); <code>/api/health</code> for uptime monitors; Anthropic console for spend; Resend for email bounces; Supabase for database health and backups.</p>
+        <h3>Scale plan</h3>
+        <div class="scroll"><table><thead><tr><th>Stage</th><th>Users</th><th>What it needs</th></tr></thead><tbody>
+          <tr><td>Early access</td><td>about 1,000</td><td>Current design on paid starter plans; own email domain; monitoring.</td></tr>
+          <tr><td>Growth</td><td>up to about 100,000</td><td>Larger database, connection pooling, background job queue for AI work, per-workspace full-text indexes, paging, stronger rate limits, asymmetric token keys, alerting.</td></tr>
+        </tbody></table></div>
+        <p>The biggest risks at scale are AI cost and email deliverability, not the database. Tracked engineering items are listed in <code>docs/WORKLOG.md</code> and <code>docs/ACCEPTANCE.md</code>.</p>
+      </section>
+
+      <section id="glossary">
+        <span class="aud">Everyone</span>
+        <h2>Glossary and where things live</h2>
+        <div class="scroll"><table><thead><tr><th>Term</th><th>Meaning</th></tr></thead><tbody>
+          <tr><td>Workspace</td><td>One user's private space; all their data belongs to it.</td></tr>
+          <tr><td>Operator</td><td>The person allowed to invite users (the founder).</td></tr>
+          <tr><td>Commitment</td><td>A promise found in a conversation; proposed by the AI, confirmed by the user.</td></tr>
+          <tr><td>Citation</td><td>A link from an AI statement to the exact message it came from.</td></tr>
+          <tr><td>RLS</td><td>Row-level security: database rules that stop one workspace reading another's rows.</td></tr>
+          <tr><td>Migration</td><td>A versioned file that changes the database structure.</td></tr>
+          <tr><td>Pull request (PR)</td><td>A proposed change to the code, reviewed and merged on GitHub.</td></tr>
+        </tbody></table></div>
+        <div class="scroll"><table><thead><tr><th>Document</th><th>For</th></tr></thead><tbody>
+          <tr><td><code>CLAUDE.md</code>, <code>AGENTS.md</code></td><td>Master plan and engineering rules</td></tr>
+          <tr><td><code>docs/PRD.md</code></td><td>Product scope and acceptance criteria</td></tr>
+          <tr><td><code>docs/ARCHITECTURE.md</code>, <code>docs/DATABASE.md</code>, <code>docs/SECURITY.md</code>, <code>docs/AGENT_DESIGN.md</code></td><td>Technical specifications</td></tr>
+          <tr><td><code>docs/ACCEPTANCE.md</code></td><td>Reviews, findings and launch gates</td></tr>
+          <tr><td><code>docs/operations/</code></td><td>Go-live, database setup, operator scripts</td></tr>
+          <tr><td><code>docs/BRAND.md</code></td><td>Brand and design system</td></tr>
+          <tr><td><code>docs/WHATSAPP.md</code></td><td>WhatsApp import and assistant design</td></tr>
+          <tr><td><code>docs/WORKLOG.md</code></td><td>History of every work session</td></tr>
+        </tbody></table></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer class="band foot">
+  <div class="wrap">ConvoPilot handbook · written from the repository as of 9 December 2026 · sample content in the opening picture is illustrative. Keep secrets out of this document: no passwords, keys or real customer data.</div>
+</footer>

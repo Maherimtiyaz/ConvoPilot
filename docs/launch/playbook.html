@@ -1,0 +1,310 @@
+<title>ConvoPilot Go-Live Playbook</title>
+<meta name="claude:search" content="An interactive checklist that takes ConvoPilot from a finished codebase to live and to its first customers: database setup, sign-in settings, Vercel hosting, email domain, safety checks, first invitations and cold email outreach. Each step has a tick box, who does it, how long it takes and exact values to copy. Looks like a transit route of stations across the top with phases below; a launch runbook or go-live checklist.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a launch runbook a non-engineer follows step by step
+   IDEA ConvoPilot's own Aurora brand: a route of stations from "today" to "first customers"
+   PICTURE a full-width route map; stations fill with colour as steps are ticked
+   COLOUR paper #FBFAFE / night #0B0A12, ink, route violet #5B3FE0, peach accent #FF8A65, lilac fields
+   TYPE Instrument Sans for everything, Newsreader italic for one word in the name only
+   LAYOUT title + progress across the top, route map full width, then one column of phases (sticky phase list on wide screens) */
+:root{color-scheme:light dark;--bg:light-dark(#FBFAFE,#0B0A12);--panel:light-dark(#FFFFFF,#15121F);--ink:light-dark(#17151F,#F4F2FA);--ink2:light-dark(#3B3851,#CFC8E6);--mute:light-dark(#635F7C,#A29CBD);--line:light-dark(#E7E4F1,#2A2640);--route:light-dark(#5B3FE0,#C9B6FF);--routebg:light-dark(#F1EDFF,#231C3D);--peach:#FF8A65;--ok:light-dark(#0E7A4A,#5FD39A);--okbg:light-dark(#EEFAF3,#0F2A1D);--warn:light-dark(#9A5B00,#F2B35C);--warnbg:light-dark(#FFF7E6,#2B2010)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;margin:0}
+a{color:var(--route)}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:linear-gradient(120deg,light-dark(#EDE6FF,#1A1530) 0%,var(--bg) 55%,light-dark(#FFE9DE,#2A1A14) 100%);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+h1 em{font-family:Newsreader,Georgia,serif;font-weight:400}
+.lede{margin:12px 0 0;max-width:62ch;color:var(--ink2);font-size:17px}
+.meter{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px 20px;min-width:230px}
+.meter b{font-size:40px;line-height:1;letter-spacing:-.02em}
+.meter small{display:block;color:var(--mute);font-size:14px}
+.meter button{margin-top:10px}
+.map{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:18px 18px 10px;overflow-x:auto}
+.stations{display:grid;grid-template-columns:repeat(10,minmax(76px,1fr));position:relative;min-width:860px}
+.stations::before{content:"";position:absolute;left:5%;right:5%;top:21px;height:6px;border-radius:6px;background:var(--line)}
+.fill{position:absolute;left:5%;top:21px;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--route),var(--peach));width:0;transition:width .5s ease}
+.st{position:relative;text-align:center;padding:0 4px;text-decoration:none;color:var(--ink)}
+.dot{width:48px;height:48px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--panel);border:3px solid var(--line);position:relative;z-index:1;transition:all .3s}
+.st.on .dot{border-color:var(--route);color:var(--route)}
+.st.done .dot{background:var(--route);border-color:var(--route);color:light-dark(#fff,#0B0A12)}
+.st span{display:block;font-size:13px;line-height:1.3;margin-top:8px;color:var(--ink2)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px;color:var(--mute);font-size:14px}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.you{background:light-dark(#FFE9DE,#3A2218);color:light-dark(#9A3A16,#FFC6A8)}
+.claude{background:var(--routebg);color:var(--route)}
+.both{background:var(--okbg);color:var(--ok)}
+.main{display:grid;grid-template-columns:250px minmax(0,1fr);gap:40px;align-items:start}
+.side{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+.side a{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;text-decoration:none;color:var(--ink2);font-size:15px}
+.side a:hover{background:var(--routebg)}
+.side a.cur{background:var(--routebg);color:var(--route);font-weight:600}
+.side em{font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+.phase{margin-bottom:44px;scroll-margin-top:20px}
+.phase h2{font-size:clamp(24px,3vw,32px);line-height:1.15;letter-spacing:-.02em;margin:0 0 6px}
+.phase .why{color:var(--ink2);margin:0 0 16px;max-width:70ch}
+.done-note{background:var(--okbg);color:var(--ok);border-radius:14px;padding:10px 14px;margin:0 0 14px;font-weight:600;font-size:15px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:18px;margin-bottom:12px;transition:border-color .2s}
+.step.checked{border-color:color-mix(in srgb,var(--route) 45%,var(--line))}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px 18px;cursor:pointer}
+.box{width:26px;height:26px;border-radius:8px;border:2px solid var(--mute);display:grid;place-items:center;margin-top:2px;background:transparent;cursor:pointer;padding:0}
+.box svg{opacity:0}
+.checked .box{background:var(--route);border-color:var(--route)}
+.checked .box svg{opacity:1}
+.ttl{font-weight:600;font-size:17px;line-height:1.35}
+.checked .ttl{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;color:var(--mute);font-size:14px;align-items:center}
+.chev{color:var(--mute);transition:transform .2s;margin-top:4px}
+.step.open .chev{transform:rotate(180deg)}
+.body{padding:0 18px 18px 58px;color:var(--ink2)}
+.body ol,.body ul{padding-left:20px;margin:8px 0}
+.body li{margin:6px 0}
+.body p{margin:8px 0}
+.body b{color:var(--ink)}
+.kv{display:grid;grid-template-columns:max-content minmax(0,1fr) auto;gap:6px 12px;align-items:center;background:var(--routebg);border-radius:12px;padding:10px 12px;margin:10px 0;font-size:15px}
+.kv code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;overflow-wrap:anywhere;color:var(--ink)}
+.copy{border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:8px;font:600 13px "Instrument Sans",sans-serif;padding:4px 10px;cursor:pointer;min-height:32px}
+.copy.ok{color:var(--ok);border-color:var(--ok)}
+.tip,.warn{border-radius:12px;padding:10px 14px;margin:10px 0;font-size:15px}
+.tip{background:var(--okbg);color:var(--ok)}
+.warn{background:var(--warnbg);color:var(--warn)}
+.tmpl{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre-wrap;font-size:15px;color:var(--ink)}
+button{font:inherit}
+.btn{border:0;border-radius:999px;padding:10px 18px;font-weight:600;cursor:pointer;background:var(--ink);color:var(--bg);min-height:44px}
+.btn.ghost{background:transparent;color:var(--ink2);border:1px solid var(--line)}
+.next{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.foot{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}.side{display:none}.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.body{padding:0 14px 16px 14px}.head{padding:14px}.kv{grid-template-columns:minmax(0,1fr) auto}.kv .k{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<header class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>ConvoPilot go-live <em>playbook</em></h1>
+        <p class="lede">Every step from today to your first customers, in order. Tick each one as you finish it. If a screen looks different from what is written, or something shows an error, send Claude a screenshot and continue from that step.</p>
+      </div>
+      <div class="meter" aria-live="polite">
+        <b id="pct">0%</b>
+        <small id="count">0 of 0 steps done</small>
+        <button class="btn" id="go" type="button">Go to my next step</button>
+      </div>
+    </div>
+    <nav class="map" aria-label="Route to first customers">
+      <div class="stations" id="stations"><div class="fill" id="fill"></div></div>
+      <div class="legend">
+        <span><span class="pill you">You</span> done by you in a website</span>
+        <span><span class="pill claude">Claude</span> ask Claude in this chat</span>
+        <span><span class="pill both">Together</span> you click, Claude checks</span>
+        <span>Ticks are saved in this browser only.</span>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap main">
+    <aside class="side" id="side" aria-label="Phases"></aside>
+    <div id="phases"></div>
+  </div>
+</main>
+
+<footer class="band foot">
+  <div class="wrap">Source: the ConvoPilot repository, <code>docs/operations/GO_LIVE.md</code> and <code>docs/operations/SUPABASE_SETUP.md</code>. Never paste passwords or secret keys into a chat; they go only into the Supabase, Vercel, Resend or Anthropic dashboards. Prices and plan limits change: check each provider's pricing page.
+    <div class="next"><button class="btn ghost" id="reset" type="button">Clear all my ticks</button><span id="resetMsg"></span></div>
+  </div>
+</footer>
+
+<script>
+{
+const W = (who) => `<span class="pill ${who === "You" ? "you" : who === "Claude" ? "claude" : "both"}">${who}</span>`;
+const kv = (k, v) => `<div class="kv"><span class="k">${k}</span><code>${v}</code><button class="copy" type="button" data-copy="${v}">Copy</button></div>`;
+
+const PHASES = [
+ { id:"accounts", short:"Accounts", name:"Create the accounts", why:"Three sign-ups: Supabase and Vercel are free to start; Anthropic is paid by use. Keep every password in one password manager and turn on two-factor sign-in wherever it is offered.", steps:[
+  { t:"Password manager ready (1Password, Bitwarden or your browser's)", who:"You", time:"5 min", b:`<p>Every password and secret key from here on goes into it. Never into a chat, an email or a document.</p>` },
+  { t:"Supabase account (database and sign-in)", who:"You", time:"3 min", b:`<p>Go to <b>supabase.com</b> and sign up, ideally with your GitHub account. Turn on two-factor authentication in your account settings.</p>` },
+  { t:"Vercel account (hosts the website)", who:"You", time:"3 min", b:`<p>Go to <b>vercel.com</b> and sign up <b>with GitHub</b>. That lets it read the private ConvoPilot repository later.</p>` },
+  { t:"Anthropic Console account (the AI)", who:"You", time:"5 min", b:`<p>Go to <b>console.anthropic.com</b>, sign up and add a payment method. Under <b>Limits</b>, set a monthly spend limit you are comfortable with and an email alert. ConvoPilot also caps each user at $1 a day.</p>` },
+  { t:"GitHub: repository is private", who:"You", time:"done", done:true, b:`<p>Already done. The repository is private.</p>` },
+ ]},
+ { id:"database", short:"Database", name:"Set up the database", why:"One script creates everything: tables, security rules, the invite-only sign-up rule and the daily clean-up job. It runs all-or-nothing, so a failed run changes nothing and you can simply try again.", steps:[
+  { t:"Create the Supabase project convopilot-prod", who:"You", time:"5 min", b:`<ol><li>Supabase dashboard → <b>New project</b>.</li><li>Name it:</li></ol>${kv("Project name","convopilot-prod")}<ol start="3"><li><b>Region:</b> closest to your first users (e.g. Mumbai for India, Frankfurt for Europe, N. Virginia for the US). Remember it for Vercel.</li><li><b>Generate a password</b>, save it in your password manager. Do not send it to anyone.</li><li>Plan: <b>Free</b> for now. Wait about two minutes until the project is ready.</li></ol>` },
+  { t:"Run the setup script in the SQL Editor", who:"You", time:"5 min", b:`<ol><li>Open <b>github.com/Maherimtiyaz/ConvoPilot</b> → folder <code>docs/operations</code> → <code>supabase-setup.sql</code> → button <b>Raw</b>. Select all (Ctrl+A or Cmd+A), copy.</li><li>Supabase → your project → <b>SQL Editor</b> → <b>New query</b>. Paste everything.</li><li>Press <b>Run</b>. If Supabase warns about "destructive operations", that is housekeeping inside the setup: confirm and run.</li><li>Expected: a <b>Success</b> message.</li></ol><div class="warn"><b>Saw "This project already has tables in the public schema"?</b> Either the setup already worked earlier (run the check in the next step: 10 PASS means you are done), or this project contains something else (create a new empty project and run it there, or send Claude a screenshot).</div><div class="warn"><b>Any other error:</b> nothing was changed. Send Claude a screenshot of the message.</div>` },
+  { t:"Run the check script: all 10 rows say PASS", who:"Together", time:"2 min", b:`<ol><li>SQL Editor → <b>New query</b> → paste <code>docs/operations/supabase-check.sql</code> (same way, via <b>Raw</b>) → <b>Run</b>.</li><li>All 10 rows should say <b>PASS</b>.</li><li>Send Claude a screenshot. It contains no data, so it is safe to share.</li></ol>` },
+ ]},
+ { id:"auth", short:"Sign-in", name:"Sign-in settings", why:"Six settings pages in the Supabase dashboard. They make sign-in passwordless, invite-only and scanner-safe. Menu names can differ slightly; the values are what matter.", steps:[
+  { t:"Email sign-in: on, confirmations on, links last 30 minutes", who:"You", time:"3 min", b:`<p>Authentication → <b>Sign In / Providers</b> → <b>Email</b>:</p><ul><li>Enable email provider: <b>on</b>. Confirm email: <b>on</b>. Secure email change: <b>on</b>.</li><li>Email OTP expiration:</li></ul>${kv("Seconds","1800")}<ul><li>Phone: <b>off</b>. Anonymous sign-ins: <b>off</b>.</li><li>Allow new users to sign up: <b>on</b> (an invitation is still required; the hook in the next step and the database refuse anyone without one).</li></ul>` },
+  { t:"Invite-only hook: Before User Created → app_private.before_user_created_hook", who:"You", time:"2 min", b:`<p>Authentication → <b>Hooks</b> → <b>Add hook</b> → <b>Before User Created</b> → type <b>Postgres</b>:</p>${kv("Schema","app_private")}${kv("Function","before_user_created_hook")}<p>Save and make sure it is <b>enabled</b>. If <code>app_private</code> is not in the list, stop and tell Claude.</p>` },
+  { t:"Email templates: three subjects and bodies", who:"You", time:"5 min", b:`<p>Authentication → <b>Emails</b> (Templates). For each one, set the subject and paste the whole file (open it on GitHub → <b>Raw</b>) as the body:</p>${kv("Confirm signup — subject","Confirm your email for ConvoPilot")}<p>Body: <code>supabase/templates/confirmation.html</code></p>${kv("Magic Link — subject","Your ConvoPilot sign-in link")}<p>Body: <code>supabase/templates/magic_link.html</code></p>${kv("Reset Password — subject","Your ConvoPilot sign-in link")}<p>Body: <code>supabase/templates/recovery.html</code></p><div class="tip">These templates keep the sign-in code out of links that email scanners open, so scanners cannot use up people's sign-in links.</div>` },
+  { t:"Session length: access token expiry 900 seconds", who:"You", time:"1 min", b:`<p>Project Settings → <b>JWT Keys</b> (or Authentication → <b>Sessions</b>) → Access token expiry:</p>${kv("Seconds","900")}<p>Leave refresh-token rotation on.</p>` },
+  { t:"Data API: only the public schema is exposed", who:"You", time:"1 min", b:`<p>Project Settings → <b>Data API</b> → Exposed schemas: keep only <code>public</code>. Remove <code>graphql_public</code> if it is listed. Max rows: 1000 (the default).</p>` },
+  { t:"Copy the two public values for Vercel", who:"You", time:"2 min", b:`<p>Project Settings → <b>API</b> (or <b>Data API</b> and <b>API Keys</b>). Keep this tab open for the next phase:</p><ul><li><b>Project URL</b> (looks like <code>https://abcd….supabase.co</code>)</li><li>The <b>publishable</b> key (starts with <code>sb_publishable_</code>), or the legacy <b>anon</b> key.</li></ul><div class="warn">Never copy the <b>secret</b> or <b>service_role</b> key anywhere. ConvoPilot never uses it.</div>` },
+ ]},
+ { id:"vercel", short:"Website", name:"Put the website online (Vercel)", why:"Vercel builds ConvoPilot from the main branch on GitHub and gives you a free web address ending in .vercel.app.", steps:[
+  { t:"Import the GitHub repository", who:"You", time:"3 min", b:`<ol><li>Vercel → <b>Add New</b> → <b>Project</b> → <b>Import Git Repository</b>.</li><li>If ConvoPilot is not listed: <b>Adjust GitHub App Permissions</b> → allow access to the <code>ConvoPilot</code> repository.</li><li>Framework: Next.js (detected automatically). Do not press Deploy yet.</li></ol>` },
+  { t:"Add the environment variables (Production only)", who:"You", time:"5 min", b:`<p>Under <b>Environment Variables</b>, add each one and tick <b>Production</b> only (not Preview, not Development):</p>${kv("Name","NEXT_PUBLIC_SUPABASE_URL")}<p>Value: the Project URL from Supabase.</p>${kv("Name","NEXT_PUBLIC_SUPABASE_ANON_KEY")}<p>Value: the publishable (or anon) key.</p>${kv("Name","ANTHROPIC_API_KEY")}<p>Value: create a key in console.anthropic.com → <b>API Keys</b>, paste it here only, and mark the variable <b>Sensitive</b>. Optional today: without it the app says "AI isn't connected yet".</p><div class="warn">Do not add <code>ANTHROPIC_BASE_URL</code>. It exists only for tests.</div>` },
+  { t:"Deploy, then note your address", who:"You", time:"5 min", b:`<p>Press <b>Deploy</b> and wait for the build (2–4 minutes). Note the address, for example <code>convopilot-abc.vercel.app</code>.</p><div class="tip">If the build fails, send Claude a screenshot of the error lines.</div>` },
+  { t:"Add the site address variable and redeploy", who:"You", time:"3 min", b:`<p>Settings → <b>Environment Variables</b> → add (Production only):</p>${kv("Name","NEXT_PUBLIC_APP_URL")}<p>Value: your full address, e.g. <code>https://convopilot-abc.vercel.app</code>. Then Deployments → latest → ⋯ → <b>Redeploy</b>. Invitation links and link previews use this address.</p>` },
+  { t:"Vercel settings: region, preview protection, time limit", who:"You", time:"3 min", b:`<ul><li>Settings → <b>Functions</b> → region: the same region as your Supabase project.</li><li>Settings → <b>Deployment Protection</b>: Vercel Authentication <b>on</b> for previews.</li><li>The AI pages ask for up to 300 seconds per request. If Vercel says your plan allows less, tell Claude, who will lower ConvoPilot's AI time limits.</li></ul>` },
+  { t:"Tell Supabase the website address", who:"You", time:"2 min", b:`<p>Supabase → Authentication → <b>URL Configuration</b>:</p><ul><li><b>Site URL</b>: your address, e.g. <code>https://convopilot-abc.vercel.app</code></li><li><b>Redirect URLs</b>: add the same address.</li></ul>` },
+  { t:"Send Claude the address for a live check", who:"Together", time:"5 min", b:`<p>Claude checks the live site: every page loads, the security headers, the health check at <code>/api/health</code>, and the waitlist end to end. Meanwhile open the address yourself on your phone and laptop.</p>` },
+ ]},
+ { id:"operator", short:"Operator", name:"Become the first operator", why:"The operator is the person who invites users. Only you, at first.", steps:[
+  { t:"Create your own invitation (bootstrap step 1)", who:"You", time:"3 min", b:`<ol><li>Open <code>docs/operations/bootstrap-operator.sql</code> on GitHub (Raw) and copy step 1.</li><li>In the SQL Editor, replace <code>owner@example.com</code> with <b>the same email as your Supabase account</b>, and <code>https://YOUR-SITE.vercel.app</code> with your address.</li><li>Run. Copy the <b>your_invitation_link</b> it shows. It works once, for one day.</li></ol><div class="tip">Until you set up your own email domain (phase 6), Supabase only sends sign-in emails to members of your Supabase team. That is why you use the same email as your Supabase account.</div>` },
+  { t:"Open the link and create your account", who:"You", time:"3 min", b:`<p>Open the link, enter that email, press <b>Create my account</b>, open the email, press <b>Continue</b>. You land on the Dashboard with a welcome.</p>` },
+  { t:"Grant yourself operator rights (bootstrap step 2)", who:"You", time:"2 min", b:`<p>In the SQL Editor, run step 2 of the same file with your email (remove the <code>--</code> at the start of its two lines). Reload the app: <b>Operator</b> appears in the menu.</p>` },
+ ]},
+ { id:"domain", short:"Email", name:"Your own domain and email", why:"Supabase's built-in email reaches only your team. Before anyone else can sign in, emails must come from your own domain through Resend.", steps:[
+  { t:"Choose and buy the domain", who:"You", time:"20 min", b:`<p>convopilot.com and convopilot.ai are taken. Check alternatives (e.g. getconvopilot.com, convopilot.app) and do a quick trademark search in your countries before buying. Buy it at a registrar such as Cloudflare, Namecheap or Porkbun (about $10–15 a year).</p>` },
+  { t:"Point the domain to Vercel", who:"You", time:"10 min", b:`<p>Vercel → project → Settings → <b>Domains</b> → add the domain and follow the DNS records it shows (add them at your registrar). Wait until Vercel shows <b>Valid</b>.</p>` },
+  { t:"Resend: create an account and verify the domain", who:"You", time:"15 min", b:`<ol><li><b>resend.com</b> → sign up → <b>Domains</b> → <b>Add domain</b> (use a sending subdomain such as <code>mail.yourdomain.com</code> if offered).</li><li>Add the DNS records it shows (SPF, DKIM) at your registrar. Also add a DMARC record:</li></ol>${kv("TXT name","_dmarc")}${kv("TXT value","v=DMARC1; p=none; rua=mailto:dmarc@yourdomain.com")}<p>Replace <code>yourdomain.com</code>. Wait until Resend shows <b>Verified</b>. Then create an <b>API key</b> (sending access) and keep it in your password manager.</p>` },
+  { t:"Supabase: send email through Resend (custom SMTP)", who:"You", time:"5 min", b:`<p>Supabase → Authentication → <b>Emails</b> → <b>SMTP Settings</b> → enable custom SMTP:</p>${kv("Host","smtp.resend.com")}${kv("Port","465")}${kv("Username","resend")}<p>Password: the Resend API key. Sender email, e.g. <code>hello@yourdomain.com</code>. Sender name: <code>ConvoPilot</code>.</p>` },
+  { t:"Raise the sign-in email limit", who:"You", time:"1 min", b:`<p>Supabase → Authentication → <b>Rate Limits</b> → emails per hour: above the size of an invitation batch, e.g.</p>${kv("Emails per hour","100")}` },
+  { t:"Switch the site to the new domain", who:"You", time:"5 min", b:`<ul><li>Vercel: change <code>NEXT_PUBLIC_APP_URL</code> to <code>https://yourdomain.com</code> and redeploy.</li><li>Supabase → URL Configuration: Site URL and Redirect URLs to the new domain.</li><li>GitHub repository → About → Website: the new domain.</li></ul>` },
+ ]},
+ { id:"safety", short:"Safety", name:"Safety before real users", why:"Do these before the first person outside your team stores real conversations.", steps:[
+  { t:"Upgrade Supabase to Pro (daily backups, never paused)", who:"You", time:"3 min", b:`<p>Supabase → Organization → <b>Billing</b> → Pro. Free projects can pause when idle, which would stop the waitlist and the daily erasure job. Check what the plan includes for backups on the pricing page.</p>` },
+  { t:"Protect the main branch on GitHub", who:"You", time:"3 min", b:`<p>Repository → Settings → <b>Branches</b> (or Rules) → add a rule for <code>main</code>: require a pull request, and require the checks to pass: <i>Lint, typecheck, test, build</i>, <i>Database …</i> and <i>Secret scan</i>.</p>` },
+  { t:"Uptime monitor with email alerts", who:"You", time:"5 min", b:`<p>Free account at UptimeRobot or Better Stack. Two monitors, every 5 minutes:</p>${kv("Monitor 1","https://yourdomain.com/")}${kv("Monitor 2","https://yourdomain.com/api/health")}` },
+  { t:"Run the real-AI quality test", who:"Together", time:"20 min", b:`<ol><li>In the Claude app: this session's environment menu → <b>ConvoPilot</b> → <b>Edit</b> → environment variable:</li></ol>${kv("Name","CONVOPILOT_ANTHROPIC_API_KEY")}<ol start="2"><li>Value: an Anthropic key (a separate key with a low limit is safest). Start a new session and say "run the evaluation". It costs about $1–2 and measures answer quality, citations and speed on sample conversations.</li></ol>` },
+  { t:"Review the privacy notice and choose your countries", who:"You", time:"1 hour", b:`<p>Read <code>/privacy</code> on the live site. Decide which countries you accept users from (privacy laws differ: GDPR in Europe and the UK, DPDP in India, state laws in the US). Ideally have someone with legal knowledge review it. Tell Claude what to change; Claude can also draft simple Terms of Use for review.</p>` },
+  { t:"Optional: bot check and error alerts", who:"Together", time:"30 min", b:`<p>Create free accounts at <b>Cloudflare</b> (Turnstile, stops spam sign-ups on the waitlist) and <b>Sentry</b> (alerts when the app crashes). Tell Claude when ready: Claude adds them in a pull request. Recommended before you share the link widely.</p>` },
+  { t:"Walk through the live app yourself, phone and laptop", who:"You", time:"30 min", b:`<p>Import one of your own email threads (or a WhatsApp chat export), analyse it, draft a reply, confirm a commitment, finish a task, ask "what did I discuss with …". Note anything confusing and tell Claude.</p>` },
+ ]},
+ { id:"first", short:"First users", name:"Your first 5–20 users", why:"Start with people you know who will tell you the truth. Five honest users teach more than fifty polite ones.", steps:[
+  { t:"Pick 5–10 people you know who fit (founders, operators)", who:"You", time:"30 min", b:`<p>People who handle many important conversations: founders, operators, agency owners, freelancers with clients. Ask each one personally, by message, whether they would try it for a week and give feedback.</p>` },
+  { t:"Invite them from the operator console", who:"You", time:"10 min", b:`<ol><li>Ask them to join the waitlist on your site (or add them yourself through it).</li><li>App → <b>Operator</b> → tick their names → <b>Invite selected</b>.</li><li>Copy each person's private link (shown once) and send it to them personally, with a short note.</li></ol>` },
+  { t:"Welcome message and a 15-minute setup call", who:"You", time:"per user", b:`<p>Offer a short call: they share their screen, paste one real thread, see the analysis and draft. Watch where they hesitate; that is your to-do list.</p><div class="tmpl">Hi {first_name}, thanks for trying ConvoPilot. Your private sign-in link is below; it works once and expires in 7 days.
+
+Start here: Communication Studio → paste one email thread you still need to answer. You will see what they want, a draft in your voice, and any promises worth tracking. Nothing is ever sent for you.
+
+Could we do 15 minutes this week? I would love to watch you try it.</div>` },
+  { t:"After one week: ask three questions", who:"You", time:"per user", b:`<ol><li>What did you use it for, and how often?</li><li>What almost made you stop?</li><li>If it disappeared tomorrow, how disappointed would you be: very, somewhat, not at all?</li></ol><p>Write the answers down in one shared sheet. Share them with Claude to decide what to build next.</p>` },
+  { t:"Track activation", who:"Claude", time:"10 min", b:`<p>Activation means: signed in, imported a conversation, saved a draft or confirmed a commitment within the first week. Ask Claude for a read-only query you can run in the SQL Editor that counts these (no message content).</p>` },
+ ]},
+ { id:"outreach", short:"Outreach", name:"Cold email the right people", why:"Small, personal and honest. Protect your main domain, follow the law, and aim for conversations rather than volume.", steps:[
+  { t:"Write your ideal customer in one line", who:"You", time:"20 min", b:`<p>Example: "Founders of 1–20 person startups who juggle investor, customer and hiring emails and keep losing track of follow-ups." Pick one niche to start (e.g. seed-stage SaaS founders in one country).</p>` },
+  { t:"Set up a separate sending domain and mailbox", who:"You", time:"1 hour", b:`<p>Do not cold email from your main domain. Buy a second, similar domain (e.g. <code>tryconvopilot.com</code>), create one real mailbox on it (Google Workspace or Microsoft 365), add SPF, DKIM and DMARC, and forward the domain's website to your main site.</p>` },
+  { t:"Warm up the mailbox for 2–3 weeks", who:"You", time:"ongoing", b:`<p>Send and reply to real emails from it, or use the warm-up feature of a sending tool (Instantly, Lemlist, Smartlead). Then start at 10–20 cold emails a day and stay under about 30–50 per mailbox per day.</p>` },
+  { t:"Build a list of 100 people by hand", who:"You", time:"3 hours", b:`<p>Sources: LinkedIn, startup directories, founder communities, accelerator batch pages. For each: name, company, role, email (verify with a checker), one specific personal detail. Keep it in a sheet with a column for status.</p>` },
+  { t:"Follow the rules in every email", who:"You", time:"—", b:`<ul><li>Honest subject and sender name. No fake "Re:" or "Fwd:".</li><li>A one-line way to opt out, honoured within days, and a list of people who opted out that you never email again.</li><li>Your business postal address in the signature (required in the US by CAN-SPAM).</li><li>EU and UK: B2B emails to work addresses rely on legitimate interest; keep it relevant to their job and make opting out easy. India and other countries: check local rules.</li><li>No claims you cannot back up: no invented numbers, customers or testimonials.</li></ul>` },
+  { t:"Send the three-email sequence", who:"You", time:"daily", b:`<p>Plain text, no images or tracking pixels, at most one link. Personalise the first line every time.</p><div class="tmpl"><b>Email 1 — subject: follow-ups with {company}</b>
+Hi {first_name},
+
+{one specific line about them, e.g. "Saw you just closed your seed round, congrats."}
+
+I am building ConvoPilot, an assistant for founders that reads an email thread, tells you what the other person actually wants, drafts the reply in your own voice and keeps track of what you promised. Nothing is sent for you; you approve everything.
+
+It is invite-only while we learn from a small group. Would you like an invitation? Free during early access.
+
+{your name}
+{business address}
+Not relevant? Reply "no" and I will not email again.</div><div class="tmpl"><b>Email 2 — 3 days later, same thread</b>
+Hi {first_name}, one detail I left out: every point ConvoPilot makes links to the exact message it came from, so you can check it in a second. Happy to send an invitation if useful.</div><div class="tmpl"><b>Email 3 — 5 days later, same thread</b>
+Hi {first_name}, I will close the loop here. If dropped follow-ups ever become a problem, this link adds you to the list: {yourdomain.com/?ref=email}. Thanks either way.</div>` },
+  { t:"Reply fast and turn interest into an invitation", who:"You", time:"daily", b:`<p>Answer within hours. Invite from the operator console and offer the 15-minute setup call. Track sent / replied / invited / activated in your sheet. A 5–10% positive reply rate on a well-targeted list is a good result; if you get far less, change the list or the first line before sending more.</p>` },
+  { t:"Post where your customers already are", who:"You", time:"weekly", b:`<p>LinkedIn and X posts in your own voice about the problem (dropped follow-ups) and what you are learning. Founder communities, newsletters. Tag every link so you can see what works:</p>${kv("LinkedIn","/?ref=linkedin")}${kv("X","/?ref=x")}${kv("Email","/?ref=email")}${kv("Community","/?ref=community")}` },
+ ]},
+ { id:"grow", short:"Grow", name:"Grow in waves", why:"Invite in waves (50, then 200, then 1,000) and fix what breaks between waves.", steps:[
+  { t:"Weekly: review the waitlist and invite the next batch", who:"You", time:"30 min/week", b:`<p>Operator console: read who joined and why (role, biggest challenge). Invite the best-fitting 20–50. Decline or keep the rest for later.</p>` },
+  { t:"Weekly: check costs and health", who:"You", time:"15 min/week", b:`<ul><li>Anthropic Console: spend this month against your limit.</li><li>Vercel → Logs: search <code>"event":"request.error"</code> and <code>"event":"ai.failed"</code>; send Claude anything unusual.</li><li>Uptime monitor: any downtime alerts.</li><li>Resend: bounces and complaints should stay near zero.</li></ul>` },
+  { t:"Before 200 users: ask Claude for the scale-up items", who:"Claude", time:"1–2 weeks", b:`<p>Already tracked: streamed data export, per-account storage limits, keeping search words out of web addresses, preventing duplicate AI runs from two tabs. Claude builds them in reviewed pull requests.</p>` },
+  { t:"Decide pricing from what users tell you", who:"You", time:"—", b:`<p>Early access is free. Before charging, ask your most active users what they would pay and for what. Then ask Claude to plan billing (not built yet, on purpose).</p>` },
+  { t:"Choose the next big feature with your users", who:"Together", time:"—", b:`<p>Planned options: daily morning briefing, Gmail and Calendar connection (read-only first), the WhatsApp assistant. Let user feedback decide the order.</p>` },
+ ]},
+];
+
+const KEY = "cp-golive-v1";
+let state = {};
+try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { state = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+const sid = (p, i) => `${p.id}-${i}`;
+const isDone = (p, s, i) => s.done || !!state[sid(p, i)];
+const check = `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" color="var(--bg)"/></svg>`;
+
+document.getElementById("phases").innerHTML = PHASES.map((p, n) => `
+  <section class="phase" id="${p.id}">
+    <h2>${n + 1}. ${p.name}</h2>
+    <p class="why">${p.why}</p>
+    ${p.steps.map((s, i) => `
+      <article class="step${isDone(p, s, i) ? " checked" : ""}" data-id="${sid(p, i)}" data-fixed="${s.done ? 1 : 0}">
+        <div class="head" role="button" tabindex="0" aria-expanded="false">
+          <button class="box" type="button" aria-label="Mark done: ${s.t.replace(/"/g, "&quot;")}" ${s.done ? "disabled" : ""}>${check}</button>
+          <div><div class="ttl">${s.t}</div><div class="meta">${W(s.who)}<span>${s.time}</span></div></div>
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <div class="body" hidden>${s.b}</div>
+      </article>`).join("")}
+  </section>`).join("");
+
+const stations = document.getElementById("stations");
+stations.insertAdjacentHTML("beforeend", PHASES.map((p, n) => `<a class="st" href="#${p.id}" data-p="${p.id}"><div class="dot">${n + 1}</div><span>${p.short}</span></a>`).join(""));
+document.getElementById("side").innerHTML = PHASES.map((p, n) => `<a href="#${p.id}" data-p="${p.id}"><span>${n + 1}. ${p.short}</span><em></em></a>`).join("");
+
+function refresh() {
+  let total = 0, done = 0, firstOpen = null;
+  PHASES.forEach((p) => {
+    const d = p.steps.filter((s, i) => isDone(p, s, i)).length;
+    total += p.steps.length; done += d;
+    if (firstOpen === null && d < p.steps.length) firstOpen = p.id;
+    document.querySelectorAll(`[data-p="${p.id}"]`).forEach((el) => {
+      el.classList.toggle("done", d === p.steps.length);
+      el.classList.toggle("on", d > 0 && d < p.steps.length);
+      el.classList.toggle("cur", firstOpen === p.id && d < p.steps.length);
+      const em = el.querySelector("em"); if (em) em.textContent = `${d}/${p.steps.length}`;
+    });
+  });
+  const pct = Math.round((done / total) * 100);
+  document.getElementById("pct").textContent = pct + "%";
+  document.getElementById("count").textContent = `${done} of ${total} steps done`;
+  const finished = PHASES.filter((p) => p.steps.every((s, i) => isDone(p, s, i))).length;
+  document.getElementById("fill").style.width = `${Math.min(90, (finished / (PHASES.length - 1)) * 90)}%`;
+}
+
+document.getElementById("phases").addEventListener("click", (e) => {
+  const step = e.target.closest(".step"); if (!step) return;
+  const copyBtn = e.target.closest(".copy");
+  if (copyBtn) {
+    navigator.clipboard?.writeText(copyBtn.dataset.copy).then(() => { copyBtn.textContent = "Copied"; copyBtn.classList.add("ok"); setTimeout(() => { copyBtn.textContent = "Copy"; copyBtn.classList.remove("ok"); }, 1500); }).catch(() => { copyBtn.textContent = "Select it"; });
+    return;
+  }
+  if (e.target.closest(".box")) {
+    if (step.dataset.fixed === "1") return;
+    const id = step.dataset.id; state[id] = !state[id]; if (!state[id]) delete state[id];
+    step.classList.toggle("checked", !!state[id]); save(); refresh(); return;
+  }
+  if (e.target.closest(".head")) toggle(step);
+});
+document.getElementById("phases").addEventListener("keydown", (e) => {
+  if ((e.key === "Enter" || e.key === " ") && e.target.classList.contains("head")) { e.preventDefault(); toggle(e.target.closest(".step")); }
+});
+function toggle(step, open) {
+  const body = step.querySelector(".body"); const show = open ?? body.hidden;
+  body.hidden = !show; step.classList.toggle("open", show); step.querySelector(".head").setAttribute("aria-expanded", String(show));
+}
+document.getElementById("go").addEventListener("click", () => {
+  const next = [...document.querySelectorAll(".step")].find((s) => !s.classList.contains("checked"));
+  if (!next) { document.getElementById("count").textContent = "Every step is done. Congratulations."; return; }
+  toggle(next, true); next.scrollIntoView({ behavior: "smooth", block: "center" });
+});
+let armed = false;
+document.getElementById("reset").addEventListener("click", (e) => {
+  const msg = document.getElementById("resetMsg");
+  if (!armed) { armed = true; e.target.textContent = "Press again to clear"; msg.textContent = ""; setTimeout(() => { armed = false; e.target.textContent = "Clear all my ticks"; }, 4000); return; }
+  state = {}; save(); document.querySelectorAll(".step").forEach((s) => s.classList.toggle("checked", s.dataset.fixed === "1"));
+  armed = false; e.target.textContent = "Clear all my ticks"; msg.textContent = "Cleared."; refresh();
+});
+const firstOpenStep = [...document.querySelectorAll(".step")].find((s) => !s.classList.contains("checked"));
+if (firstOpenStep) toggle(firstOpenStep, true);
+refresh();
+}
+</script>
